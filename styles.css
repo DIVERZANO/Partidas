@@ -392,6 +392,11 @@ h2 {
   transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
 }
 
+.pairings-panel {
+  display: flex;
+  flex-direction: column;
+}
+
 .setup-panel:hover,
 .control-panel:hover,
 .players-panel:hover,
@@ -593,6 +598,7 @@ textarea {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 18px;
   min-height: 220px;
+  height: 100%;
   max-height: min(72vh, 920px);
   padding-right: 8px;
   overflow-y: auto;
@@ -604,6 +610,10 @@ textarea {
 
 .pairings-scroll-shell {
   position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .pairings-scroll-shell::before,
