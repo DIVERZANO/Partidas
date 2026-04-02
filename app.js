@@ -124,6 +124,7 @@ const TRANSLATIONS = {
       viewTournamentHistory: "View Tournament History",
       resetTournament: "Reset Tournament",
       exportStandingsCsv: "Export Standings CSV",
+      scrollToTop: "Scroll to top",
       addSet: "Add Set",
       removeSet: "Remove set",
       saveResult: "Save Result",
@@ -342,6 +343,7 @@ const TRANSLATIONS = {
       viewTournamentHistory: "Ver Historial de Torneos",
       resetTournament: "Reiniciar Torneo",
       exportStandingsCsv: "Exportar Clasificación CSV",
+      scrollToTop: "Volver arriba",
       addSet: "Añadir Set",
       removeSet: "Eliminar set",
       saveResult: "Guardar resultado",
@@ -470,6 +472,7 @@ const elements = {
   viewHistoryBtn: document.getElementById("viewHistoryBtn"),
   playersManager: document.getElementById("playersManager"),
   pairingsContainer: document.getElementById("pairingsContainer"),
+  pairingsScrollTopBtn: document.getElementById("pairingsScrollTopBtn"),
   pairingsSubtitle: document.getElementById("pairingsSubtitle"),
   leaderboardBody: document.getElementById("leaderboardBody"),
   historySelection: document.getElementById("historySelection"),
@@ -510,6 +513,10 @@ function bindEvents() {
   elements.loadPlayersBtn.addEventListener("click", openLoadPlayersDialog);
   elements.viewHistoryBtn.addEventListener("click", openTournamentHistoryDialog);
   elements.modalCloseBtn.addEventListener("click", closeModal);
+  elements.pairingsScrollTopBtn.addEventListener("click", () => {
+    elements.pairingsContainer.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  elements.pairingsContainer.addEventListener("scroll", updatePairingsScrollButton);
   elements.modalOverlay.addEventListener("click", (event) => {
     if (event.target === elements.modalOverlay) {
       closeModal();
@@ -972,6 +979,7 @@ function renderPairings(derived) {
     elements.pairingsSubtitle.textContent = t("pairings.noneGenerated");
     elements.pairingsContainer.className = "pairings-container empty-state";
     elements.pairingsContainer.textContent = t("pairings.generateToView");
+    updatePairingsScrollButton();
     return;
   }
 
@@ -1050,6 +1058,9 @@ function renderPairings(derived) {
 
     elements.pairingsContainer.appendChild(card);
   });
+
+  elements.pairingsContainer.scrollTo({ top: 0, behavior: "smooth" });
+  updatePairingsScrollButton();
 }
 
 function renderLeaderboard(derived) {
@@ -2217,6 +2228,12 @@ function animateRefresh(nodes) {
     node.classList.add("flash-update");
     window.setTimeout(() => node.classList.remove("flash-update"), 900);
   });
+}
+
+function updatePairingsScrollButton() {
+  const shouldShow = elements.pairingsContainer.scrollHeight - elements.pairingsContainer.clientHeight > 40
+    && elements.pairingsContainer.scrollTop > 24;
+  elements.pairingsScrollTopBtn.classList.toggle("visible", shouldShow);
 }
 
 function shuffleList(list) {

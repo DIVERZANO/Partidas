@@ -146,8 +146,11 @@
           <h2 data-i18n="pairings.title">Round Pairings</h2>
           <p id="pairingsSubtitle">No round has been generated yet.</p>
         </div>
-        <div id="pairingsContainer" class="pairings-container empty-state">
-          Generate a round to view match cards.
+        <div class="pairings-scroll-shell">
+          <div id="pairingsContainer" class="pairings-container empty-state">
+            Generate a round to view match cards.
+          </div>
+          <button type="button" id="pairingsScrollTopBtn" class="scroll-top-btn" aria-label="Scroll to top" data-i18n-aria-label="actions.scrollToTop">↑</button>
         </div>
       </section>
 
