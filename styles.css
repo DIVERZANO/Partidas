@@ -393,8 +393,7 @@ h2 {
 }
 
 .pairings-panel {
-  display: flex;
-  flex-direction: column;
+  display: block;
 }
 
 .setup-panel:hover,
@@ -598,8 +597,7 @@ textarea {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 18px;
   min-height: 220px;
-  flex: 1;
-  height: 100%;
+  height: auto;
   max-height: min(72vh, 920px);
   padding-right: 8px;
   overflow-y: auto;
@@ -611,17 +609,11 @@ textarea {
 
 .pairings-scroll-shell {
   position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
+  display: block;
 }
 
 .pairings-panel .panel-body-wrap {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  flex-direction: column;
+  display: block;
 }
 
 .pairings-scroll-shell::before,
