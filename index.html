@@ -131,15 +131,20 @@
         </div>
       </section>
 
-      <section class="panel players-panel">
-        <div class="section-heading">
-          <h2 data-i18n="players.title">Players Management</h2>
-          <p data-i18n="players.subtitle">Withdraw players mid-tournament while preserving completed results.</p>
+      <details id="playersSection" class="panel players-panel">
+        <summary class="section-heading collapsible-summary">
+          <div>
+            <h2 data-i18n="players.title">Players Management</h2>
+            <p data-i18n="players.subtitle">Withdraw players mid-tournament while preserving completed results.</p>
+          </div>
+          <span class="summary-toggle" data-i18n="players.toggle">Show players</span>
+        </summary>
+        <div class="players-panel-content">
+          <div id="playersManager" class="players-manager empty-state">
+            Create a tournament to manage participants.
+          </div>
         </div>
-        <div id="playersManager" class="players-manager empty-state">
-          Create a tournament to manage participants.
-        </div>
-      </section>
+      </details>
 
       <section id="pairingsSection" class="panel pairings-panel">
         <div class="section-heading">
@@ -256,7 +261,10 @@
       <section class="sets-editor">
         <div class="sets-header">
           <strong data-i18n="match.setScores">Set Scores</strong>
-          <button type="button" class="btn btn-secondary add-set-btn" data-i18n="actions.addSet">Add Set</button>
+          <div class="sets-header-actions">
+            <button type="button" class="btn btn-secondary gold-point-btn" data-i18n="actions.goldPoint">Golden Point</button>
+            <button type="button" class="btn btn-secondary add-set-btn" data-i18n="actions.addSet">Add Set</button>
+          </div>
         </div>
         <div class="sets-list"></div>
         <div class="match-preview">

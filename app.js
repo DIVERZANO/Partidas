@@ -48,7 +48,8 @@ const TRANSLATIONS = {
     },
     players: {
       title: "Players Management",
-      subtitle: "Withdraw players mid-tournament while preserving completed results."
+      subtitle: "Withdraw players mid-tournament while preserving completed results.",
+      toggle: "Show players"
     },
     pairings: {
       title: "Round Pairings",
@@ -110,7 +111,9 @@ const TRANSLATIONS = {
       topPlayerWinning: "Top player currently wins the match.",
       bottomPlayerWinning: "Bottom player currently wins the match.",
       drawOnSets: "Match is currently a draw on sets.",
-      bye: "Bye"
+      bye: "Bye",
+      goldenPointLabel: "Golden Point",
+      goldenPointActive: "Golden point active"
     },
     actions: {
       toggleNavigation: "Toggle navigation",
@@ -126,6 +129,7 @@ const TRANSLATIONS = {
       exportStandingsCsv: "Export Standings CSV",
       scrollToTop: "Scroll to top",
       addSet: "Add Set",
+      goldPoint: "Golden Point",
       removeSet: "Remove set",
       saveResult: "Save Result",
       updateResult: "Update Result",
@@ -155,6 +159,7 @@ const TRANSLATIONS = {
     },
     modal: {
       dialog: "Dialog",
+      goldenPointSelectWinner: "Select the player who wins the golden point.",
       removePlayerTitle: "Remove Player",
       removePlayerBody: "Withdraw <strong>{name}</strong> from the current tournament?",
       removePlayerHelp: "Completed matches stay recorded. Any unfinished matches in the current round are rebuilt so future Swiss pairings remain valid.",
@@ -181,6 +186,8 @@ const TRANSLATIONS = {
       setScoresWholeNumbers: "Set scores must be whole numbers greater than or equal to 0.",
       addSetBeforeSaving: "Add at least one set before saving the result.",
       setWinnerRequired: "Each set must have a winner. Tied set scores are not allowed.",
+      setTwoPointDifferenceRequired: "Each set must be won by at least 2 points.",
+      setMaxDifferenceAfterTenAll: "From 10-10 onward, a set cannot end with a difference greater than 3 points.",
       createTournamentBeforeExport: "Create a tournament before exporting standings.",
       createAndPlayBeforeArchive: "Create and play a tournament before archiving it.",
       finishRoundBeforeArchive: "Finish the current round before saving the tournament to history.",
@@ -267,7 +274,8 @@ const TRANSLATIONS = {
     },
     players: {
       title: "Gestión de Jugadores",
-      subtitle: "Retira jugadores en mitad del torneo conservando los resultados completados."
+      subtitle: "Retira jugadores en mitad del torneo conservando los resultados completados.",
+      toggle: "Mostrar jugadores"
     },
     pairings: {
       title: "Emparejamientos de la Ronda",
@@ -329,7 +337,9 @@ const TRANSLATIONS = {
       topPlayerWinning: "El jugador superior va ganando el partido.",
       bottomPlayerWinning: "El jugador inferior va ganando el partido.",
       drawOnSets: "El partido está empatado a sets.",
-      bye: "Descanso"
+      bye: "Descanso",
+      goldenPointLabel: "Punto de oro",
+      goldenPointActive: "Punto de oro activo"
     },
     actions: {
       toggleNavigation: "Mostrar u ocultar navegación",
@@ -345,6 +355,7 @@ const TRANSLATIONS = {
       exportStandingsCsv: "Exportar Clasificación CSV",
       scrollToTop: "Volver arriba",
       addSet: "Añadir Set",
+      goldPoint: "Punto de oro",
       removeSet: "Eliminar set",
       saveResult: "Guardar resultado",
       updateResult: "Actualizar resultado",
@@ -374,6 +385,7 @@ const TRANSLATIONS = {
     },
     modal: {
       dialog: "Diálogo",
+      goldenPointSelectWinner: "Selecciona el jugador que gana el punto de oro.",
       removePlayerTitle: "Retirar Jugador",
       removePlayerBody: "¿Retirar a <strong>{name}</strong> del torneo actual?",
       removePlayerHelp: "Los partidos completados se conservan. Los emparejamientos pendientes de la ronda actual se reconstruyen para mantener válido el sistema suizo.",
@@ -400,6 +412,8 @@ const TRANSLATIONS = {
       setScoresWholeNumbers: "Las puntuaciones de los sets deben ser números enteros mayores o iguales a 0.",
       addSetBeforeSaving: "Añade al menos un set antes de guardar el resultado.",
       setWinnerRequired: "Cada set debe tener un ganador. No se permiten empates en un set.",
+      setTwoPointDifferenceRequired: "Cada set debe ganarse por al menos 2 puntos.",
+      setMaxDifferenceAfterTenAll: "A partir de 10-10, un set no puede terminar con una diferencia mayor de 3 puntos.",
       createTournamentBeforeExport: "Crea un torneo antes de exportar la clasificación.",
       createAndPlayBeforeArchive: "Crea y juega un torneo antes de archivarlo.",
       finishRoundBeforeArchive: "Termina la ronda actual antes de guardar el torneo en el historial.",
@@ -602,7 +616,8 @@ function normalizeTournament(rawTournament) {
                             .filter((set) => set)
                             .map((set) => ({
                               player1Score: Number(set.player1Score) || 0,
-                              player2Score: Number(set.player2Score) || 0
+                              player2Score: Number(set.player2Score) || 0,
+                              goldenPoint: Boolean(set.goldenPoint)
                             }))
                         : [],
                       player1Score: Number(match.result.player1Score) || 0,
@@ -1000,6 +1015,7 @@ function renderPairings(derived) {
     const badge = card.querySelector(".match-badge");
     const saveButton = card.querySelector(".save-result-btn");
     const addSetButton = card.querySelector(".add-set-btn");
+    const goldPointButton = card.querySelector(".gold-point-btn");
     const setsList = card.querySelector(".sets-list");
     const previewSummary = card.querySelector(".preview-summary");
     const previewSets = card.querySelector(".preview-sets");
@@ -1009,6 +1025,7 @@ function renderPairings(derived) {
     card.querySelector(".versus").textContent = t("match.vs");
     card.querySelector(".sets-header strong").textContent = t("match.setScores");
     card.querySelector(".add-set-btn").textContent = t("actions.addSet");
+    card.querySelector(".gold-point-btn").textContent = t("actions.goldPoint");
     card.querySelector(".preview-label").textContent = t("match.livePreview");
     card.querySelector(".preview-summary").textContent = t("match.addSetsToCalculate");
     card.querySelector(".preview-chip:nth-child(1) .chip-label").textContent = t("table.sets");
@@ -1031,6 +1048,7 @@ function renderPairings(derived) {
       previewPoints.textContent = "0 - 0";
       previewAward.textContent = "2.00 - 0.00";
       addSetButton.disabled = true;
+      goldPointButton.disabled = true;
       saveButton.disabled = true;
       saveButton.textContent = t("match.byeApplied");
       status.textContent = t("status.completed");
@@ -1044,6 +1062,7 @@ function renderPairings(derived) {
       addSetButton.addEventListener("click", () => {
         renderSetRows(card, [...collectSetsFromCard(card), createEmptySet()]);
       });
+      goldPointButton.addEventListener("click", () => openGoldenPointDialog(card, player1.name, player2.name));
       saveButton.addEventListener("click", () => saveMatchResult(match.id, card));
     }
 
@@ -1665,12 +1684,13 @@ function exportStandingsCsv() {
 
 function getEditableSets(match) {
   if (!match.result || !Array.isArray(match.result.sets) || !match.result.sets.length) {
-    return [createEmptySet(), createEmptySet(), createEmptySet()];
+    return [createEmptySet(), createEmptySet()];
   }
 
   return match.result.sets.map((set) => ({
     player1Score: Number(set.player1Score) || 0,
-    player2Score: Number(set.player2Score) || 0
+    player2Score: Number(set.player2Score) || 0,
+    goldenPoint: Boolean(set.goldenPoint)
   }));
 }
 
@@ -1679,6 +1699,28 @@ function createEmptySet() {
     player1Score: 0,
     player2Score: 0
   };
+}
+
+function openGoldenPointDialog(card, player1Name, player2Name) {
+  openModal({
+    title: t("match.goldenPointLabel"),
+    body: `<p>${t("modal.goldenPointSelectWinner")}</p>`,
+    actions: [
+      { label: t("actions.cancel"), className: "btn-secondary", onClick: closeModal },
+      { label: player1Name, className: "btn-primary", onClick: () => applyGoldenPointSelection(card, "player1") },
+      { label: player2Name, className: "btn-primary", onClick: () => applyGoldenPointSelection(card, "player2") }
+    ]
+  });
+}
+
+function applyGoldenPointSelection(card, winner) {
+  const regularSets = collectSetsFromCard(card).filter((set) => !set.goldenPoint);
+  const goldenPointSet = winner === "player1"
+    ? { player1Score: 1, player2Score: 0, goldenPoint: true }
+    : { player1Score: 0, player2Score: 1, goldenPoint: true };
+
+  renderSetRows(card, [...regularSets, goldenPointSet]);
+  closeModal();
 }
 
 function renderSetRows(card, sets) {
@@ -1691,9 +1733,21 @@ function renderSetRows(card, sets) {
     const row = rowTemplate.content.firstElementChild.cloneNode(true);
     const inputs = row.querySelectorAll(".set-score-input");
     const removeButton = row.querySelector(".remove-set-btn");
-    row.querySelector(".set-label").textContent = t("match.setLabel", { index: index + 1 });
+    const isGoldenPoint = Boolean(set.goldenPoint);
+    row.querySelector(".set-label").textContent = isGoldenPoint ? t("match.goldenPointLabel") : t("match.setLabel", { index: index + 1 });
     inputs[0].value = String(set.player1Score);
     inputs[1].value = String(set.player2Score);
+    if (isGoldenPoint) {
+      row.dataset.goldenPoint = "true";
+      row.classList.add("golden-point-set");
+      inputs[0].disabled = true;
+      inputs[1].disabled = true;
+    } else {
+      row.removeAttribute("data-golden-point");
+      row.classList.remove("golden-point-set");
+      inputs[0].disabled = false;
+      inputs[1].disabled = false;
+    }
     inputs[0].setAttribute("aria-label", t("match.topPlayerSetScore"));
     inputs[1].setAttribute("aria-label", t("match.bottomPlayerSetScore"));
     removeButton.setAttribute("aria-label", t("actions.removeSet"));
@@ -1722,7 +1776,8 @@ function collectSetsFromCard(card) {
     const inputs = row.querySelectorAll(".set-score-input");
     return {
       player1Score: Number(inputs[0].value) || 0,
-      player2Score: Number(inputs[1].value) || 0
+      player2Score: Number(inputs[1].value) || 0,
+      goldenPoint: row.dataset.goldenPoint === "true"
     };
   });
 }
@@ -1750,6 +1805,14 @@ function validateSets(sets) {
     if (set.player1Score === set.player2Score) {
       return { valid: false, message: t("alerts.setWinnerRequired") };
     }
+
+    if (!set.goldenPoint && Math.abs(set.player1Score - set.player2Score) < 2) {
+      return { valid: false, message: t("alerts.setTwoPointDifferenceRequired") };
+    }
+
+    if (!set.goldenPoint && Math.min(set.player1Score, set.player2Score) >= 10 && Math.abs(set.player1Score - set.player2Score) > 3) {
+      return { valid: false, message: t("alerts.setMaxDifferenceAfterTenAll") };
+    }
   }
 
   return { valid: true };
@@ -1766,6 +1829,7 @@ function updateMatchPreview(card) {
   const previewSets = card.querySelector(".preview-sets");
   const previewPoints = card.querySelector(".preview-points");
   const previewAward = card.querySelector(".preview-award");
+  const saveButton = card.querySelector(".save-result-btn");
   const playerRows = card.querySelectorAll(".player-row");
   const setRows = card.querySelectorAll(".set-row");
 
@@ -1777,7 +1841,14 @@ function updateMatchPreview(card) {
     previewSets.textContent = "0 - 0";
     previewPoints.textContent = "0 - 0";
     previewAward.textContent = "0.00 - 0.00";
+    if (saveButton) {
+      saveButton.disabled = true;
+    }
     return;
+  }
+
+  if (saveButton) {
+    saveButton.disabled = false;
   }
 
   sets.forEach((set, index) => {
@@ -1788,10 +1859,15 @@ function updateMatchPreview(card) {
     }
   });
 
+  const hasGoldenPoint = sets.some((set) => set.goldenPoint);
   const summary = summarizeMatchResult({ sets: normalizeEnteredSets(sets), isBye: false });
   previewSets.textContent = `${summary.setsWonPlayer1} - ${summary.setsWonPlayer2}`;
   previewPoints.textContent = `${summary.totalPointsPlayer1} - ${summary.totalPointsPlayer2}`;
   previewAward.textContent = `${formatTournamentPoints(summary.awardedPointsPlayer1)} - ${formatTournamentPoints(summary.awardedPointsPlayer2)}`;
+
+  if (hasGoldenPoint) {
+    previewSummary.textContent = t("match.goldenPointActive");
+  }
 
   if (summary.winner === "player1") {
     previewSummary.textContent = t("match.topPlayerWinning");
